@@ -35,14 +35,17 @@
   var boot = (async function () {
     if (!document.body) await new Promise(function (r) { document.addEventListener('DOMContentLoaded', r); });
     gate('Opening…', false);
+    setTimeout(function () { var m = document.getElementById('gmsg'); if (m && m.textContent === 'Opening…') m.innerHTML = 'Taking longer than usual. <a href="/" style="color:#a9d3ff">Try again</a>. If it keeps happening, check the Supabase URL and key in Vercel.'; }, 12000);
     var cfg;
     try {
-      var r = await fetch('/api/config'); if (!r.ok) throw 0; cfg = await r.json();
+      var r = await Promise.race([fetch('/api/config'), new Promise(function (_, no) { setTimeout(function () { no(new Error('slow')); }, 10000); })]); if (!r.ok) throw 0; cfg = await r.json();
       if (!window.supabase) throw 0;
     } catch (e) { gate('CY.OS is not set up yet: the server is missing its Supabase settings.', false); throw e; }
     S.bucket = cfg.bucket || S.bucket;
-    S.sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true } });
-    var sess = (await S.sb.auth.getSession()).data.session;
+    S.sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, lock: async function (n, t, fn) { return await fn(); } } });
+    var sess;
+    try { sess = (await Promise.race([S.sb.auth.getSession(), new Promise(function (_, no) { setTimeout(function () { no(new Error('slow')); }, 8000); })])).data.session; }
+    catch (e) { try { Object.keys(localStorage).forEach(function (k) { if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); }); } catch (x) {} sess = null; }
     while (!sess) {
       var g = gate('', true);
       sess = await new Promise(function (resolve) {
