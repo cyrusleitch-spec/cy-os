@@ -4,6 +4,11 @@
    No AI key or service key is ever in the browser; the anon key below is public by design and protected by row-level security. */
 (function () {
   'use strict';
+  /* app icon + install settings (files sit next to index.html) */
+  [['link', { rel: 'manifest', href: '/manifest.webmanifest' }], ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }], ['link', { rel: 'icon', type: 'image/png', href: '/icon-192.png' }],
+   ['meta', { name: 'theme-color', content: '#040a1c' }], ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }], ['meta', { name: 'mobile-web-app-capable', content: 'yes' }],
+   ['meta', { name: 'apple-mobile-web-app-title', content: 'CY.OS' }], ['meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' }]
+  ].forEach(function (x) { var e = document.createElement(x[0]); for (var k in x[1]) e.setAttribute(k, x[1][k]); document.head.appendChild(e); });
   var S = { sb: null, uid: null, email: null, token: '', bucket: 'cyos-files' };
   var MAX_BYTES = 1e9; // Supabase free plan storage; change if you upgrade
 
