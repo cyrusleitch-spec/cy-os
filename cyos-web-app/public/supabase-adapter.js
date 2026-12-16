@@ -220,8 +220,9 @@
       if (!j || j.app !== 'cyos' || !Array.isArray(j.docs)) return alert('That file is not a CY.OS backup.');
       if (!confirm('Restore ' + j.docs.length + ' records from this backup?\n\nRecords with the same id will be overwritten with the backup version. Nothing else is deleted.')) return;
       var rows = j.docs.filter(function (d) { return d && d.id; }).map(function (d) { return { user_id: S.uid, id: String(d.id), data: d }; }), bad = 0;
-      for (var i = 0; i < rows.length; i += 100) { var r = await S.sb.from('docs').upsert(rows.slice(i, i + 100)); if (r.error) bad += 100; }
-      alert(bad ? 'Some records could not be restored. Try again.' : 'Restored ' + rows.length + ' records. The page will reload.');
+      var why = '';
+      for (var i = 0; i < rows.length; i += 100) { var r = await S.sb.from('docs').upsert(rows.slice(i, i + 100)); if (r.error) { bad += 100; why = why || (r.error.message || r.error.code || 'unknown'); } }
+      alert(bad ? 'Some records could not be restored.\n\nReason: ' + why + '\n\nSend this message to Claude.' : 'Restored ' + rows.length + ' records. The page will reload.');
       if (!bad) location.reload();
     };
   }
